@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Public Impressions Counter Preview</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body,
+      #app {
+        min-height: 100%;
+        margin: 0;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+        padding: 32px;
+        background: #f4f6fb;
+        font-family: Inter, Arial, Helvetica, sans-serif;
+      }
+
+      #app {
+        width: min(100%, 520px);
+        padding: 32px 42px;
+        background: #ffffff;
+        border-radius: 22px;
+        box-shadow: 0 16px 45px rgba(15, 23, 42, 0.08);
+      }
+    </style>
+    <script src="../node_modules/vue/dist/vue.global.prod.js"></script>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <script>
+      window.addWwComponent = function register(componentDefinition) {
+        Vue.createApp({
+          render() {
+            return Vue.h(componentDefinition.content, {
+              content: {
+                startValue: 3519010,
+                impressionsPerSecond: 6.5,
+                minTickDelay: 90,
+                maxTickDelay: 230,
+                randomness: 0.72,
+                maxJump: 4,
+                animationDuration: 360,
+                locale: 'de-DE',
+                useGrouping: true,
+                color: '#050505',
+                fontFamily: 'inherit',
+                fontSize: 44,
+                fontWeight: 800,
+                lineHeight: 1,
+                letterSpacing: 0,
+                align: 'left'
+              }
+            });
+          }
+        }).mount('#app');
+
+        return true;
+      };
+    </script>
+    <script src="../dist/manager.js"></script>
+  </body>
+</html>
