@@ -16,10 +16,6 @@ function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
 }
 
-function easeOutCubic(value) {
-  return 1 - Math.pow(1 - value, 3);
-}
-
 export default {
   name: 'PublicImpressionsCounter',
   props: {
@@ -36,7 +32,6 @@ export default {
     const isTicking = ref(false);
 
     let tickTimer = null;
-    let animationFrame = null;
     let tickResetTimer = null;
     let lastTickTime = 0;
 
@@ -77,10 +72,8 @@ export default {
     function clearTimers() {
       if (tickTimer) clearTimeout(tickTimer);
       if (tickResetTimer) clearTimeout(tickResetTimer);
-      if (animationFrame) cancelAnimationFrame(animationFrame);
       tickTimer = null;
       tickResetTimer = null;
-      animationFrame = null;
     }
 
     function randomDelay() {
@@ -103,34 +96,12 @@ export default {
       return Math.min(Math.max(guaranteed + randomExtra + occasionalBurst, 0), maxJump.value);
     }
 
-    function animateTo(nextValue) {
-      if (animationFrame) cancelAnimationFrame(animationFrame);
-
-      const from = displayValue.value;
-      const to = nextValue;
-      const start = performance.now();
-      const duration = animationDuration.value;
-
+    function showTick() {
       isTicking.value = true;
       if (tickResetTimer) clearTimeout(tickResetTimer);
       tickResetTimer = setTimeout(() => {
         isTicking.value = false;
-      }, duration + 90);
-
-      function step(now) {
-        const progress = clamp((now - start) / duration, 0, 1);
-        const eased = easeOutCubic(progress);
-        displayValue.value = Math.round(from + (to - from) * eased);
-
-        if (progress < 1) {
-          animationFrame = requestAnimationFrame(step);
-        } else {
-          displayValue.value = to;
-          animationFrame = null;
-        }
-      }
-
-      animationFrame = requestAnimationFrame(step);
+      }, Math.min(animationDuration.value, 260));
     }
 
     function scheduleNextTick() {
@@ -142,7 +113,8 @@ export default {
 
         if (increment > 0) {
           currentValue.value += increment;
-          animateTo(currentValue.value);
+          displayValue.value = currentValue.value;
+          showTick();
         }
 
         scheduleNextTick();
@@ -203,13 +175,14 @@ export default {
   min-width: max-content;
   transform: translateY(0);
   transition:
-    transform 180ms ease,
-    filter 180ms ease;
+    opacity 160ms ease,
+    transform 160ms ease;
+  will-change: transform;
 }
 
 .counter-value.ticking {
-  transform: translateY(-0.04em);
-  filter: blur(0.12px);
+  opacity: 0.96;
+  transform: translateY(-0.035em);
 }
 
 @media (prefers-reduced-motion: reduce) {
